@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journey Planner</title>
+    <style>
+        :root {
+            --background: #131313;
+            --text: #E0E0E0;
+            --text-secondary: #B0B0B0;
+            --primary-accent: #f59e24;
+            --secondary-accent: #aaff42;
+            --surface: #1E1E1E;
+            --surface-elevated: #2A2A2A;
+            --border: #333333;
+            --border-focus: #f59e24;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem 0;
+        }
+
+        .logo {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 700;
+            color: var(--primary-accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            main {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            main {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .journey-section {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow);
+            transition: var(--transition);
+        }
+
+        .journey-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--shadow);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary-accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--background);
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        input, select {
+            background: var(--surface-elevated);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.8rem 1rem;
+            color: var(--text);
+            font-size: 1rem;
+            transition: var(--transition);
+            min-height: 48px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(245, 158, 36, 0.1);
+            transform: translateY(-1px);
+        }
+
+        input:focus + label, input:not(:placeholder-shown) + label {
+            color: var(--primary-accent);
+        }
+
+        .preview-section {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow);
+            position: sticky;
+            top: 1rem;
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
+        }
+
+        .preview-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--secondary-accent);
+            text-align: center;
+        }
+
+        .journey-preview {
+            margin-bottom: 1.5rem;
+        }
+
+        .journey-preview h4 {
+            color: var(--primary-accent);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .journey-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            padding: 0.5rem;
+            background: var(--surface-elevated);
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .journey-item:hover {
+            background: var(--border);
+        }
+
+        .journey-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.8rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: var(--background);
+        }
+
+        .journey-details {
+            flex: 1;
+        }
+
+        .journey-main {
+            font-weight: 500;
+            margin-bottom: 0.2rem;
+        }
+
+        .journey-sub {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .export-section {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .export-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            color: var(--background);
+            border: none;
+            border-radius: var(--radius);
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 158, 36, 0.3);
+        }
+
+        .export-btn:active {
+            transform: translateY(0);
+        }
+
+        .export-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 767px) {
+            .container {
+                padding: 0.5rem;
+            }
+            
+            header {
+                padding: 1rem 0;
+                margin-bottom: 1rem;
+            }
+            
+            .journey-section, .preview-section {
+                padding: 1rem;
+            }
+            
+            .form-grid {
+                gap: 0.8rem;
+            }
+            
+            input, select {
+                padding: 0.7rem;
+            }
+            
+            .preview-section {
+                position: static;
+                max-height: none;
+            }
+        }
+
+        /* Animation keyframes */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .fade-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-accent);
+        }
+
+        /* Focus indicators for accessibility */
+        .export-btn:focus-visible {
+            outline: 2px solid var(--primary-accent);
+            outline-offset: 2px;
+        }
+
+        input:focus-visible, select:focus-visible {
+            outline: 2px solid var(--primary-accent);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🚌 Journey Planner</div>
+            <div class="subtitle">Plan your perfect public transport journey</div>
+        </header>
+
+        <main>
+            <section class="journey-forms">
+                <!-- Outgoing Journey -->
+                <div class="journey-section fade-in">
+                    <h3 class="section-title">
+                        <span class="section-icon">→</span>
+                        Outgoing Journey
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="outgoing-departure-location">Departure Location</label>
+                            <input type="text" id="outgoing-departure-location" placeholder="e.g., Central Station">
+                        </div>
+                        <div class="form-group">
+                            <label for="outgoing-vehicle-number">Vehicle Number</label>
+                            <input type="text" id="outgoing-vehicle-number" placeholder="e.g., Bus 42, Train A">
+                        </div>
+                        <div class="form-group">
+                            <label for="outgoing-departure-time">Departure Time</label>
+                            <input type="datetime-local" id="outgoing-departure-time">
+                        </div>
+                        <div class="form-group">
+                            <label for="outgoing-departure-map">Departure Location Map URL</label>
+                            <input type="url" id="outgoing-departure-map" placeholder="https://maps.google.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label for="outgoing-arrival-location">Arrival Location</label>
+                            <input type="text" id="outgoing-arrival-location" placeholder="e.g., Airport Terminal">
+                        </div>
+                        <div class="form-group">
+                            <label for="outgoing-arrival-time">Arrival Time</label>
+                            <input type="datetime-local" id="outgoing-arrival-time">
+                        </div>
+                        <div class="form-group">
+                            <label for="outgoing-arrival-map">Arrival Location Map URL</label>
+                            <input type="url" id="outgoing-arrival-map" placeholder="https://maps.google.com/...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Return Journey -->
+                <div class="journey-section fade-in">
+                    <h3 class="section-title">
+                        <span class="section-icon">←</span>
+                        Return Journey
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="return-departure-location">Departure Location</label>
+                            <input type="text" id="return-departure-location" placeholder="e.g., Airport Terminal">
+                        </div>
+                        <div class="form-group">
+                            <label for="return-vehicle-number">Vehicle Number</label>
+                            <input type="text" id="return-vehicle-number" placeholder="e.g., Bus 42, Train B">
+                        </div>
+                        <div class="form-group">
+                            <label for="return-departure-time">Departure Time</label>
+                            <input type="datetime-local" id="return-departure-time">
+                        </div>
+                        <div class="form-group">
+                            <label for="return-departure-map">Departure Location Map URL</label>
+                            <input type="url" id="return-departure-map" placeholder="https://maps.google.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label for="return-arrival-location">Arrival Location</label>
+                            <input type="text" id="return-arrival-location" placeholder="e.g., Central Station">
+                        </div>
+                        <div class="form-group">
+                            <label for="return-arrival-time">Arrival Time</label>
+                            <input type="datetime-local" id="return-arrival-time">
+                        </div>
+                        <div class="form-group">
+                            <label for="return-arrival-map">Arrival Location Map URL</label>
+                            <input type="url" id="return-arrival-map" placeholder="https://maps.google.com/...">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Preview Section -->
+            <aside class="preview-section">
+                <h3 class="preview-title">📋 Journey Preview</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                
+                <div id="journey-preview">
+                    <div class="empty-state">
+                        <div class="empty-icon">✈️</div>
+                        <p>Start planning your journey by filling out the details on the left</p>
+                    </div>
+                </div>
+
+                <div class="export-section">
+                    <button class="export-btn" id="export-btn" disabled>
+                        📄 Export Journey Plan PDF
+                    </button>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        class JourneyPlanner {
+            constructor() {
+                this.journeyData = {};
+                this.fields = [
+                    'outgoing-departure-location',
+                    'outgoing-vehicle-number', 
+                    'outgoing-departure-time',
+                    'outgoing-departure-map',
+                    'outgoing-arrival-location',
+                    'outgoing-arrival-time',
+                    'outgoing-arrival-map',
+                    'return-departure-location',
+                    'return-vehicle-number',
+                    'return-departure-time', 
+                    'return-departure-map',
+                    'return-arrival-location',
+                    'return-arrival-time',
+                    'return-arrival-map'
+                ];
+                
+                this.init();
+            }
+
+            init() {
+                this.setTodayDates();
+                this.attachEventListeners();
+                this.updatePreview();
+            }
+
+            setTodayDates() {
+                // Get today's date in YYYY-MM-DDTHH:MM format
+                const now = new Date();
+                
+                // Format to match datetime-local input format
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                
+                const todayDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+                
+                // Set default values for all datetime fields
+                const dateFields = [
+                    'outgoing-departure-time',
+                    'outgoing-arrival-time',
+                    'return-departure-time',
+                    'return-arrival-time'
+                ];
+                
+                dateFields.forEach(fieldId => {
+                    const element = document.getElementById(fieldId);
+                    if (element) {
+                        element.value = todayDateTime;
+                        // Initialize journey data with these default values
+                        this.journeyData[fieldId] = todayDateTime;
+                    }
+                });
+            }
+
+            attachEventListeners() {
+                // Add input listeners for real-time updates
+                this.fields.forEach(fieldId => {
+                    const element = document.getElementById(fieldId);
+                    if (element) {
+                        element.addEventListener('input', () => this.handleInputChange(fieldId));
+                    }
+                });
+
+                // Export button listener
+                document.getElementById('export-btn').addEventListener('click', () => this.exportPDF());
+            }
+
+            handleInputChange(fieldId) {
+                const element = document.getElementById(fieldId);
+                this.journeyData[fieldId] = element.value.trim();
+                this.updatePreview();
+                this.updateProgress();
+            }
+
+            updatePreview() {
+                const previewContainer = document.getElementById('journey-preview');
+                const hasData = Object.values(this.journeyData).some(value => value && value.length > 0);
+                
+                if (!hasData) {
+                    previewContainer.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">✈️</div>
+                            <p>Start planning your journey by filling out the details on the left</p>
+                        </div>
+                    `;
+                    document.getElementById('export-btn').disabled = true;
+                    return;
+                }
+
+                let previewHTML = '';
+                
+                // Outgoing Journey Preview
+                if (this.hasOutgoingData()) {
+                    previewHTML += this.generateJourneyPreview('Outgoing Journey', 'outgoing', '→');
+                }
+                
+                // Return Journey Preview
+                if (this.hasReturnData()) {
+                    previewHTML += this.generateJourneyPreview('Return Journey', 'return', '←');
+                }
+
+                previewContainer.innerHTML = previewHTML;
+                document.getElementById('export-btn').disabled = false;
+            }
+
+            hasOutgoingData() {
+                return ['outgoing-departure-location', 'outgoing-vehicle-number', 'outgoing-departure-time',
+                        'outgoing-arrival-location', 'outgoing-arrival-time'].some(field => 
+                        this.journeyData[field] && this.journeyData[field].length > 0);
+            }
+
+            hasReturnData() {
+                return ['return-departure-location', 'return-vehicle-number', 'return-departure-time',
+                        'return-arrival-location', 'return-arrival-time'].some(field => 
+                        this.journeyData[field] && this.journeyData[field].length > 0);
+            }
+
+            generateJourneyPreview(title, prefix, icon) {
+                const departureLocation = this.journeyData[`${prefix}-departure-location`] || '';
+                const vehicleNumber = this.journeyData[`${prefix}-vehicle-number`] || '';
+                const departureTime = this.journeyData[`${prefix}-departure-time`] || '';
+                const arrivalLocation = this.journeyData[`${prefix}-arrival-location`] || '';
+                const arrivalTime = this.journeyData[`${prefix}-arrival-time`] || '';
+
+                return `
+                    <div class="journey-preview fade-in">
+                        <h4>${icon} ${title}</h4>
+                        ${departureLocation ? `
+                            <div class="journey-item">
+                                <div class="journey-icon">🚏</div>
+                                <div class="journey-details">
+                                    <div class="journey-main">${departureLocation}</div>
+                                    <div class="journey-sub">Departure Location</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${vehicleNumber ? `
+                            <div class="journey-item">
+                                <div class="journey-icon">🚌</div>
+                                <div class="journey-details">
+                                    <div class="journey-main">${vehicleNumber}</div>
+                                    <div class="journey-sub">Vehicle</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${departureTime ? `
+                            <div class="journey-item">
+                                <div class="journey-icon">⏰</div>
+                                <div class="journey-details">
+                                    <div class="journey-main">${this.formatDateTime(departureTime)}</div>
+                                    <div class="journey-sub">Departure Time</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${arrivalLocation ? `
+                            <div class="journey-item">
+                                <div class="journey-icon">📍</div>
+                                <div class="journey-details">
+                                    <div class="journey-main">${arrivalLocation}</div>
+                                    <div class="journey-sub">Arrival Location</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${arrivalTime ? `
+                            <div class="journey-item">
+                                <div class="journey-icon">🏁</div>
+                                <div class="journey-details">
+                                    <div class="journey-main">${this.formatDateTime(arrivalTime)}</div>
+                                    <div class="journey-sub">Arrival Time</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            updateProgress() {
+                const filledFields = this.fields.filter(field => 
+                    this.journeyData[field] && this.journeyData[field].length > 0
+                ).length;
+                
+                const progressPercent = (filledFields / this.fields.length) * 100;
+                document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            }
+
+            formatDateTime(datetime) {
+                if (!datetime) return '';
+                const date = new Date(datetime);
+                return date.toLocaleString('en-US', {
+                    weekday: 'short',
+                    year: 'numeric',
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+
+            async exportPDF() {
+                const exportBtn = document.getElementById('export-btn');
+                const originalText = exportBtn.innerHTML;
+                
+                // Show loading state
+                exportBtn.innerHTML = '⏳ Generating PDF...';
+                exportBtn.disabled = true;
+                exportBtn.classList.add('pulse');
+
+                try {
+                    await this.generatePDF();
+                } catch (error) {
+                    console.error('PDF generation failed:', error);
+                    alert('Failed to generate PDF. Please try again.');
+                } finally {
+                    // Reset button state
+                    exportBtn.innerHTML = originalText;
+                    exportBtn.disabled = false;
+                    exportBtn.classList.remove('pulse');
+                }
+            }
+
+            async generatePDF() {
+                // Create a new window with the PDF content
+                const pdfWindow = window.open('', '_blank');
+                const pdfContent = this.generatePDFHTML();
+                
+                pdfWindow.document.write(pdfContent);
+                pdfWindow.document.close();
+                
+                // Wait a moment for the content to load, then trigger print
+                setTimeout(() => {
+                    pdfWindow.print();
+                }, 1000);
+            }
+
+            generatePDFHTML() {
+                const currentDate = new Date().toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                return `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Journey Plan - ${currentDate}</title>
+                    <style>
+                        body {
+                            font-family: Arial, sans-serif;
+                            margin: 40px;
+                            color: #333;
+                            line-height: 1.6;
+                        }
+                        .header {
+                            text-align: center;
+                            border-bottom: 3px solid #f59e24;
+                            padding-bottom: 20px;
+                            margin-bottom: 30px;
+                        }
+                        .title {
+                            font-size: 28px;
+                            font-weight: bold;
+                            color: #f59e24;
+                            margin-bottom: 10px;
+                        }
+                        .date {
+                            color: #666;
+                            font-size: 14px;
+                        }
+                        .journey-section {
+                            margin-bottom: 30px;
+                            border-left: 4px solid #f59e24;
+                            padding-left: 20px;
+                        }
+                        .journey-title {
+                            font-size: 20px;
+                            font-weight: bold;
+                            color: #f59e24;
+                            margin-bottom: 15px;
+                        }
+                        .detail-row {
+                            display: flex;
+                            margin-bottom: 10px;
+                            align-items: center;
+                        }
+                        .detail-label {
+                            font-weight: bold;
+                            width: 180px;
+                            color: #555;
+                        }
+                        .detail-value {
+                            color: #333;
+                            flex: 1;
+                        }
+                        .map-link {
+                            color: #f59e24;
+                            text-decoration: none;
+                        }
+                        .empty-section {
+                            color: #999;
+                            font-style: italic;
+                            text-align: center;
+                            padding: 20px;
+                        }
+                        @media print {
+                            body { margin: 20px; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div class="title">🚌 Journey Plan</div>
+                        <div class="date">Generated on ${currentDate}</div>
+                    </div>
+                    
+                    ${this.generatePDFSection('Outgoing Journey', 'outgoing', '→')}
+                    ${this.generatePDFSection('Return Journey', 'return', '←')}
+                    
+                </body>
+                </html>
+                `;
+            }
+
+            generatePDFSection(title, prefix, icon) {
+                const hasData = ['departure-location', 'vehicle-number', 'departure-time', 'arrival-location', 'arrival-time']
+                    .some(field => this.journeyData[`${prefix}-${field}`] && this.journeyData[`${prefix}-${field}`].length > 0);
+                
+                if (!hasData) {
+                    return `
+                        <div class="journey-section">
+                            <div class="journey-title">${icon} ${title}</div>
+                            <div class="empty-section">No journey details provided</div>
+                        </div>
+                    `;
+                }
+
+                const details = [
+                    { label: 'Departure Location', field: 'departure-location' },
+                    { label: 'Vehicle Number', field: 'vehicle-number' },
+                    { label: 'Departure Time', field: 'departure-time', format: 'datetime' },
+                    { label: 'Departure Map', field: 'departure-map', format: 'url' },
+                    { label: 'Arrival Location', field: 'arrival-location' },
+                    { label: 'Arrival Time', field: 'arrival-time', format: 'datetime' },
+                    { label: 'Arrival Map', field: 'arrival-map', format: 'url' }
+                ];
+
+                let sectionHTML = `
+                    <div class="journey-section">
+                        <div class="journey-title">${icon} ${title}</div>
+                `;
+
+                details.forEach(detail => {
+                    const value = this.journeyData[`${prefix}-${detail.field}`];
+                    if (value && value.trim()) {
+                        let displayValue = value;
+                        
+                        if (detail.format === 'datetime') {
+                            displayValue = this.formatDateTime(value);
+                        } else if (detail.format === 'url') {
+                            displayValue = `<a href="${value}" class="map-link" target="_blank">View on Map</a>`;
+                        }
+                        
+                        sectionHTML += `
+                            <div class="detail-row">
+                                <div class="detail-label">${detail.label}:</div>
+                                <div class="detail-value">${displayValue}</div>
+                            </div>
+                        `;
+                    }
+                });
+
+                sectionHTML += '</div>';
+                return sectionHTML;
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new JourneyPlanner();
+        });
+    </script>
+</body>
+</html>
